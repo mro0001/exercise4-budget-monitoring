@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Monitoring — Excel Exercise #4</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a1a18;--cream:#f5f0e8;--warm-white:#faf8f4;--sand:#e8e0d0;--slate:#2c3e50;--navy:#0d1b2a;--steel:#3b5068;--sky:#5a708f;--emerald:#2d6a4f;--emerald-light:#357a5b;--amber:#c08620;--amber-light:#f4d58d;--coral:#b83a2e;--coral-light:#d4533f;--blue:#1d3557;--blue-light:#3a6d8c;--mono:"IBM Plex Mono",monospace;--serif:"Source Serif 4",Georgia,serif;--display:"DM Serif Display",Georgia,serif;--sidebar-w:280px}
+html{scroll-behavior:smooth;font-size:15px}body{font-family:var(--serif);color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--navy);color:#c8d6e5;z-index:100;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s ease}.sidebar-brand{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.08)}.sidebar-brand h1{font-family:var(--display);font-size:1.15rem;color:#fff;line-height:1.3}.sidebar-brand p{font-family:var(--mono);font-size:.65rem;color:var(--sky);margin-top:6px;text-transform:uppercase;letter-spacing:.08em}.sidebar-nav{flex:1;padding:16px 0}.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 24px;font-family:var(--mono);font-size:.75rem;color:#adbdcc;text-decoration:none;transition:all .2s;border-left:3px solid transparent}.sidebar-nav a:hover{color:#fff;background:rgba(255,255,255,.04);border-left-color:var(--sky)}.sidebar-nav a.active{color:#fff;background:rgba(255,255,255,.07);border-left-color:var(--amber)}.sidebar-nav a .nav-num{font-size:.68rem;font-weight:600;color:var(--amber);min-width:18px}.sidebar-nav a .nav-check{margin-left:auto;opacity:0;color:var(--emerald-light);transition:opacity .3s}.sidebar-nav a .nav-check.done{opacity:1}.sidebar-progress{padding:20px 24px;border-top:1px solid rgba(255,255,255,.08)}.sidebar-progress label{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#adbdcc;display:block;margin-bottom:8px}.progress-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--coral-light));width:0%;transition:width .6s;border-radius:2px}.progress-text{font-family:var(--mono);font-size:.7rem;color:#d4a530;margin-top:6px}
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border:none;background:var(--navy);color:#fff;border-radius:8px;font-size:1.2rem;cursor:pointer}@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.menu-toggle{display:flex;align-items:center;justify-content:center}.main{margin-left:0!important}}
+.main{margin-left:var(--sidebar-w);min-height:100vh}.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 50%,var(--steel) 100%);color:#fff;padding:80px 60px 60px;position:relative;overflow:hidden}.hero::after{content:"";position:absolute;top:-50%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(224,159,62,.12) 0%,transparent 70%);pointer-events:none}.hero-label{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:var(--amber);margin-bottom:12px}.hero h2{font-family:var(--display);font-size:2.6rem;line-height:1.15;max-width:600px}.hero h2 em{color:var(--amber-light);font-style:italic}.hero-meta{margin-top:20px;font-family:var(--mono);font-size:.75rem;color:#b0c4d8;line-height:1.8}.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+.content{max-width:960px;padding:0 60px 80px}section{padding-top:48px}section .section-label{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.15em;color:var(--steel);margin-bottom:8px;display:flex;align-items:center;gap:8px}section .section-label::before{content:"";width:24px;height:1px;background:var(--steel)}section h3{font-family:var(--display);font-size:1.7rem;color:var(--navy);margin-bottom:16px}section p{margin-bottom:14px;color:#3a3a38;max-width:720px}
+.formula-card{background:var(--warm-white);border:1px solid var(--sand);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:20px 24px;margin:20px 0}.formula-card .fc-label{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--steel);margin-bottom:10px}.formula-card .fc-formula{font-family:var(--mono);font-size:.95rem;font-weight:600;color:var(--navy);line-height:1.6;margin-bottom:6px}.formula-card .fc-excel{font-family:var(--mono);font-size:.78rem;color:var(--emerald);background:#e8f5e9;display:inline-block;padding:4px 10px;border-radius:4px;margin-top:6px}.formula-card .fc-note{font-size:.8rem;color:var(--steel);margin-top:8px;font-style:italic}
+.concept-box{background:linear-gradient(135deg,#eef2f7,#e4eaf1);border:1px solid #c8d6e5;border-radius:10px;padding:22px 24px;margin:20px 0}.concept-box h4{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:10px}.concept-box p{font-size:.88rem;color:var(--slate);margin-bottom:8px}.concept-box ul{margin:8px 0 0 18px;font-size:.86rem;color:var(--slate)}.concept-box li{margin-bottom:4px}
+.example-box{background:linear-gradient(135deg,#fdfcfa,#f7f3eb);border:1px solid var(--sand);border-radius:10px;padding:24px;margin:20px 0;overflow-x:auto}.example-box h4{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--steel);margin-bottom:14px}.example-calc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--navy)}.example-calc .val{background:var(--amber-light);padding:3px 8px;border-radius:4px;font-weight:600}.example-calc .op{color:var(--steel);font-weight:600}.example-calc .result{background:var(--emerald);color:#fff;padding:3px 10px;border-radius:4px;font-weight:600}
+.steps-box{background:#fff;border:1px solid var(--sand);border-radius:10px;padding:24px;margin:20px 0}.steps-box h4{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--emerald);margin-bottom:16px}.step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}.step-num{font-family:var(--display);font-size:1.2rem;color:var(--amber);min-width:28px;line-height:1.2}.step-text{font-size:.88rem;color:var(--slate);line-height:1.6;flex:1}.step-text code{font-family:var(--mono);font-size:.82rem;background:#e8f5e9;color:var(--emerald);padding:2px 6px;border-radius:3px;font-weight:500}.step-text .cell-ref{font-family:var(--mono);font-size:.78rem;background:var(--amber-light);color:var(--navy);padding:2px 6px;border-radius:3px;font-weight:600}
+.verify-panel{background:#fff;border:2px solid var(--sand);border-radius:12px;margin:24px 0;overflow:hidden}.verify-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:18px 24px;font-family:var(--mono);font-size:.75rem;display:flex;align-items:center;gap:10px}.verify-header svg{width:20px;height:20px;fill:var(--amber)}.verify-tabs{display:flex;border-bottom:1px solid var(--sand)}.verify-tab{flex:1;padding:12px 16px;font-family:var(--mono);font-size:.7rem;text-align:center;cursor:pointer;background:var(--warm-white);color:var(--steel);border:none;transition:all .2s}.verify-tab.active{background:#fff;color:var(--navy);font-weight:600;box-shadow:inset 0 -2px 0 var(--amber)}.verify-body{padding:24px}.verify-body.hidden{display:none}
+.check-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.check-label{font-family:var(--mono);font-size:.72rem;color:var(--slate);min-width:200px;font-weight:600}.check-input{font-family:var(--mono);font-size:.82rem;padding:8px 12px;border:2px solid var(--sand);border-radius:6px;width:160px;background:#fff}.check-input:focus{border-color:var(--blue-light);outline:2px solid var(--blue-light);outline-offset:1px}.check-input.correct{border-color:var(--emerald);background:#f0faf4}.check-input.incorrect{border-color:var(--coral);background:#fef2f0}.check-icon{font-size:1.1rem;min-width:24px}.check-msg{font-family:var(--mono);font-size:.68rem;flex-basis:100%;margin-left:212px;margin-top:-6px;margin-bottom:6px}.check-msg.err{color:var(--coral)}.check-msg.ok{color:var(--emerald)}
+.hints-box{margin:20px 0}.hint-btn{font-family:var(--mono);font-size:.7rem;padding:8px 16px;border:1px solid var(--sand);background:var(--warm-white);border-radius:6px;cursor:pointer;transition:all .2s;color:var(--steel);margin-right:8px;margin-bottom:8px}.hint-btn:hover{background:var(--sand)}.hint-btn.revealed{background:var(--amber-light);color:var(--navy);border-color:var(--amber)}.hint-btn:disabled{opacity:.4;cursor:default}.hint-content{background:#fffbf0;border:1px solid var(--amber-light);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:16px 20px;margin-top:10px;font-size:.86rem;color:var(--slate);display:none}.hint-content.visible{display:block;animation:fadeSlide .3s ease}.hint-content code{font-family:var(--mono);font-size:.82rem;background:#e8f5e9;color:var(--emerald);padding:2px 6px;border-radius:3px}.hint-content strong{color:var(--navy)}@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.btn{font-family:var(--mono);font-size:.75rem;font-weight:600;padding:12px 24px;border:none;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--blue);transform:translateY(-1px)}.btn-secondary{background:var(--warm-white);color:var(--navy);border:1px solid var(--sand)}.btn-download{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:#fff;font-size:.8rem;padding:14px 28px}.btn-download:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(45,106,79,.3)}.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.badge{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:10px;display:inline-block}.badge-pending{background:#ffeaa7;color:#5a4c18}.badge-done{background:#b7e4c7;color:#14331e}
+.chart-container{background:#fff;border:1px solid var(--sand);border-radius:10px;padding:24px;margin:24px 0}.chart-container canvas{width:100%!important;max-height:400px}
+.discussion-card{background:#fff;border:1px solid var(--sand);border-radius:10px;margin:16px 0;overflow:hidden}.discussion-card .dc-header{padding:18px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:14px;transition:background .2s}.discussion-card .dc-header:hover{background:#faf8f4}.discussion-card .dc-num{font-family:var(--display);font-size:1.4rem;color:var(--amber);line-height:1;min-width:28px}.discussion-card .dc-q{font-size:.92rem;color:var(--navy);flex:1;line-height:1.5}.discussion-card .dc-arrow{font-size:.8rem;color:var(--sky);transition:transform .3s;margin-top:4px}.discussion-card.open .dc-arrow{transform:rotate(180deg)}.discussion-card .dc-body{max-height:0;overflow:hidden;transition:max-height .4s ease}.discussion-card.open .dc-body{max-height:2000px}.dc-inner{padding:0 22px 22px;border-top:1px solid #ece7dd}.dc-inner h5{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--emerald);margin:14px 0 8px}.dc-inner p,.dc-inner li{font-size:.88rem;color:#444;line-height:1.6}.dc-inner ul{margin:4px 0 8px 18px}
+.ref-table-wrap{overflow-x:auto;margin:24px 0;border:1px solid var(--sand);border-radius:8px;max-height:500px;overflow-y:auto}.ref-table-wrap table{width:100%;border-collapse:collapse;font-size:.68rem}.ref-table-wrap thead{position:sticky;top:0;z-index:5}.ref-table-wrap th{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;background:var(--navy);color:#d0dce8;padding:6px 8px;text-align:right;white-space:nowrap}.ref-table-wrap th:first-child,.ref-table-wrap th:nth-child(2){text-align:left}.ref-table-wrap td{padding:4px 8px;border-bottom:1px solid #ece7dd;text-align:right;font-family:var(--mono);font-size:.68rem;white-space:nowrap}.ref-table-wrap td:first-child,.ref-table-wrap td:nth-child(2){text-align:left}.ref-table-wrap tr:nth-child(even){background:#faf8f4}.ref-table-wrap tr:nth-child(odd){background:#fff}
+.tip{position:relative;border-bottom:1px dashed var(--amber);cursor:help;display:inline}.tip .tiptext{visibility:hidden;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-family:var(--mono);font-size:.68rem;padding:8px 12px;border-radius:6px;white-space:nowrap;z-index:50;opacity:0;transition:opacity .2s}.tip .tiptext::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--navy)}.tip:hover .tiptext,.tip:focus .tiptext{visibility:visible;opacity:1}
+.fade-in{opacity:0;transform:translateY(20px);transition:all .6s}.fade-in.visible{opacity:1;transform:translateY(0)}.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;font-family:var(--mono);font-size:.75rem;padding:14px 20px;border-radius:8px;z-index:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.skip-link{position:absolute;top:-100%;left:16px;background:var(--navy);color:#fff;font-family:var(--mono);font-size:.85rem;padding:12px 20px;border-radius:0 0 6px 6px;z-index:1000;transition:top .2s}.skip-link:focus{top:0}*:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:2px}.sidebar-nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}.fade-in{opacity:1;transform:none}}@media(max-width:900px){.hero{padding:60px 24px 40px}.hero h2{font-size:1.8rem}.content{padding:0 24px 60px}.check-row{flex-direction:column;align-items:stretch}.check-label{min-width:auto}.check-input{width:100%}}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<button class="menu-toggle" onclick="var s=document.querySelector('.sidebar');s.classList.toggle('open');this.setAttribute('aria-expanded',s.classList.contains('open'))" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+<nav class="sidebar" id="sidebar" aria-label="Assignment navigation">
+  <div class="sidebar-brand"><h1>Budget Monitoring</h1><p>Excel Exercise #4</p></div>
+  <div class="sidebar-nav">
+    <a href="#getting-started" class="active" aria-current="true"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Getting Started</a>
+    <a href="#task1"><span class="nav-num">01</span>Average Formula<span class="nav-check" id="nav-check-1" aria-hidden="true">&#10003;</span></a>
+    <a href="#task2"><span class="nav-num">02</span>Seasonal Formula<span class="nav-check" id="nav-check-2" aria-hidden="true">&#10003;</span></a>
+    <a href="#task3"><span class="nav-num">03</span>Best Estimate<span class="nav-check" id="nav-check-3" aria-hidden="true">&#10003;</span></a>
+    <a href="#task4"><span class="nav-num">04</span>Variance &amp; Comparison<span class="nav-check" id="nav-check-4" aria-hidden="true">&#10003;</span></a>
+    <a href="#discussion" style="margin-top:8px;border-top:1px solid rgba(255,255,255,.06);padding-top:16px"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Discussion</a>
+    <a href="#answer-key"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Answer Key</a>
+  </div>
+  <div class="sidebar-progress"><label>Progress</label><div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-text" id="progress-text" aria-live="polite">0 / 4 tasks verified</div></div>
+</nav>
+
+<main class="main" id="main-content">
+  <div class="hero">
+    <div class="hero-label">Hands-On Exercise</div>
+    <h2>Year-End <em>Budget Monitoring</em> &amp; Projections</h2>
+    <div class="hero-meta">POLS 557 &mdash; Public Budgeting &amp; Finance<br>University of North Texas</div>
+    <div class="hero-actions"><button class="btn btn-download" onclick="downloadStarter()">&#11015; Download Starter Spreadsheet</button></div>
+    <div class="hero-meta" style="margin-top:12px"><span>&#9201; ~75 min</span> &nbsp;|&nbsp; <span>Intermediate</span> &nbsp;|&nbsp; <span>Excel / Google Sheets</span></div>
+  </div>
+
+  <div class="content">
+    <section id="getting-started" class="fade-in">
+      <div class="section-label"><span>Before You Begin</span></div>
+      <h3>Getting Started</h3>
+      <p>You are 7 months into the fiscal year. Your job is to project year-end expenditures and revenues using three different forecasting formulas, select the best estimate for each line item, and compare projections to the adopted budget.</p>
+      <div class="concept-box"><h4>Three Forecasting Approaches</h4><ul>
+        <li><strong>Average Spending:</strong> Assumes uniform spending each month</li>
+        <li><strong>Seasonal Spending:</strong> Uses last year's spending pattern as a template</li>
+        <li><strong>Current Month:</strong> Projects based on the most recent month's spending</li>
+      </ul></div>
+      <div class="concept-box"><h4>Data Structure</h4><p>Both the Exp and Rev tabs have columns: MTD (month-to-date), YTD (year-to-date, 7 months), Last Year YTD, Last Year Total, and Adopted Budget.</p></div>
+    </section>
+
+    <!-- TASK 1: Average Formula -->
+    <section id="task1" class="fade-in">
+      <div class="section-label"><span>Task 01</span> <span class="badge badge-pending" id="badge-1">Pending</span></div>
+      <h3>Average Spending Formula</h3>
+      <p>This assumes spending is approximately the same from month to month &mdash; common for routine functions like base salaries.</p>
+      <div class="formula-card">
+        <div class="fc-label">Average Spending Formula</div>
+        <div class="fc-formula">Projected Year-End = (YTD &divide; 7) &times; 5 + YTD</div>
+        <div class="fc-excel"><code>=(D5/7*5)+D5</code></div>
+        <div class="fc-note">7 months elapsed, 5 remaining. This equals YTD &times; 12/7.</div>
+      </div>
+      <div class="example-box"><h4>Worked Example &mdash; Salaries</h4>
+        <div class="example-calc"><span class="op">(</span><span class="val">$2,519,700</span><span class="op">&divide; 7 &times; 5) +</span><span class="val">$2,519,700</span><span class="op">=</span><span class="result" id="ex-avg-sal">loading...</span></div>
+      </div>
+      <div class="steps-box"><h4>What to Do</h4>
+        <div class="step"><span class="step-num">1</span><span class="step-text">In column H, label "AVERAGE FORMULA". In H5 type <code>=(D5/7*5)+D5</code></span></div>
+        <div class="step"><span class="step-num">2</span><span class="step-text">Copy down to H36 for all expenditure line items. Sum the column.</span></div>
+      </div>
+      <div class="hints-box" id="hints-1"><strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase">Need Help?</strong><br><button class="hint-btn" onclick="showHint(1,1)">Hint 1</button><button class="hint-btn" onclick="showHint(1,2)" disabled id="hint-1-2-btn">Hint 2</button><button class="hint-btn" onclick="showHint(1,3)" disabled id="hint-1-3-btn">Hint 3</button>
+        <div class="hint-content" id="hint-1-1"><strong>Concept:</strong> YTD represents 7 months of spending. Dividing by 7 gives the monthly average. Multiplying by 5 projects the remaining months. Adding YTD gives the full-year projection.</div>
+        <div class="hint-content" id="hint-1-2"><strong>Detail:</strong> This simplifies to YTD &times; 12/7. For Salaries: 2,519,700 &times; 12/7 = 4,319,485.71</div>
+        <div class="hint-content" id="hint-1-3"><strong>Answer:</strong> Salaries Average Formula = <code id="ans-avg-sal">loading...</code></div>
+      </div>
+      <div class="verify-panel" id="verify-1"><div class="verify-header"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Check My Work &mdash; Task 1</div>
+        <div class="verify-tabs" role="tablist"><button class="verify-tab active" role="tab" aria-selected="true" id="tab-1-quick" onclick="switchTab(1,'quick')">Quick Check</button></div>
+        <div class="verify-body" id="verify-1-quick" role="tabpanel">
+          <div class="check-row"><label class="check-label" for="c1-sal">Salaries Avg Formula:</label><input class="check-input" id="c1-sal" placeholder="e.g. 4319486"><span class="check-icon" id="icon-c1-sal"></span></div><div id="msg-c1-sal" role="status" aria-live="polite"></div>
+          <div class="check-row"><label class="check-label" for="c1-total">Total Exp Avg Formula:</label><input class="check-input" id="c1-total" placeholder="e.g. ..."><span class="check-icon" id="icon-c1-total"></span></div><div id="msg-c1-total" role="status" aria-live="polite"></div>
+          <div class="btn-group"><button class="btn btn-primary" onclick="quickCheck(1)">Verify</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASK 2: Seasonal Formula -->
+    <section id="task2" class="fade-in">
+      <div class="section-label"><span>Task 02</span> <span class="badge badge-pending" id="badge-2">Pending</span></div>
+      <h3>Seasonal &amp; Current Month Formulas</h3>
+      <p>The <strong>Seasonal Formula</strong> assumes spending follows the same seasonal pattern as last year. The <strong>Current Month Formula</strong> extrapolates from the most recent month.</p>
+      <div class="formula-card">
+        <div class="fc-label">Seasonal Formula</div>
+        <div class="fc-formula">=IF(OR(LastTotal=0, LastYTD=0), 0, YTD &divide; (LastYTD &divide; LastTotal))</div>
+        <div class="fc-excel"><code>=IF(OR(F5=0,E5=0),0,D5/(E5/F5))</code></div>
+        <div class="fc-note">The ratio LastYTD/LastTotal represents what fraction of the year's spending had occurred by this point last year.</div>
+      </div>
+      <div class="formula-card">
+        <div class="fc-label">Current Month Formula</div>
+        <div class="fc-formula">= (MTD &times; 5) + YTD</div>
+        <div class="fc-excel"><code>=(C5*5)+D5</code></div>
+        <div class="fc-note">Assumes the remaining 5 months will each look like the most recent month.</div>
+      </div>
+      <div class="example-box"><h4>Worked Examples &mdash; Salaries</h4>
+        <div class="example-calc" style="margin-bottom:8px"><span>Seasonal:</span><span class="val">$2,519,700</span><span class="op">&divide; (</span><span class="val">$2,125,300</span><span class="op">&divide;</span><span class="val">$4,268,300</span><span class="op">) =</span><span class="result" id="ex-sea-sal">loading...</span></div>
+        <div class="example-calc"><span>Current Month:</span><span class="op">(</span><span class="val">$360,000</span><span class="op">&times; 5) +</span><span class="val">$2,519,700</span><span class="op">=</span><span class="result" id="ex-cur-sal">loading...</span></div>
+      </div>
+      <div class="hints-box" id="hints-2"><strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase">Need Help?</strong><br><button class="hint-btn" onclick="showHint(2,1)">Hint 1</button><button class="hint-btn" onclick="showHint(2,2)" disabled id="hint-2-2-btn">Hint 2</button><button class="hint-btn" onclick="showHint(2,3)" disabled id="hint-2-3-btn">Hint 3</button>
+        <div class="hint-content" id="hint-2-1"><strong>Concept:</strong> The seasonal formula asks: "By this point last year, what % of the year's spending had occurred?" If 50% had been spent by month 7 last year, and this year's YTD is $100k, then the projection is $200k.</div>
+        <div class="hint-content" id="hint-2-2"><strong>Detail:</strong> Watch for zero values! Building Construction has $0 YTD and $0 last year YTD. The IF statement handles this by returning 0.</div>
+        <div class="hint-content" id="hint-2-3"><strong>Answers:</strong> Salaries Seasonal = <code id="ans-sea-sal">loading...</code><br>Salaries Current Month = <code id="ans-cur-sal">loading...</code></div>
+      </div>
+      <div class="verify-panel" id="verify-2"><div class="verify-header"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Check My Work &mdash; Task 2</div>
+        <div class="verify-tabs" role="tablist"><button class="verify-tab active" role="tab" aria-selected="true" id="tab-2-quick" onclick="switchTab(2,'quick')">Quick Check</button></div>
+        <div class="verify-body" id="verify-2-quick" role="tabpanel">
+          <div class="check-row"><label class="check-label" for="c2-sea">Salaries Seasonal Formula:</label><input class="check-input" id="c2-sea" placeholder="e.g. ..."><span class="check-icon" id="icon-c2-sea"></span></div><div id="msg-c2-sea" role="status" aria-live="polite"></div>
+          <div class="check-row"><label class="check-label" for="c2-cur">Salaries Current Month:</label><input class="check-input" id="c2-cur" placeholder="e.g. ..."><span class="check-icon" id="icon-c2-cur"></span></div><div id="msg-c2-cur" role="status" aria-live="polite"></div>
+          <div class="btn-group"><button class="btn btn-primary" onclick="quickCheck(2)">Verify</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASK 3: Best Estimate -->
+    <section id="task3" class="fade-in">
+      <div class="section-label"><span>Task 03</span> <span class="badge badge-pending" id="badge-3">Pending</span></div>
+      <h3>Select Best Estimate</h3>
+      <p>Assign formula 1 to the first line item, formula 2 to the second, formula 3 to the third, repeating the pattern (1, 2, 3) for all line items. Then compute the End of Year Estimate using the selected formula.</p>
+      <div class="formula-card">
+        <div class="fc-label">End of Year Estimate</div>
+        <div class="fc-formula">=IF(L=1, AvgFormula, IF(L=2, SeasonalFormula, CurrentMonthFormula)) + ManualAdj</div>
+        <div class="fc-excel"><code>=(IF(L5=1,H5,IF(L5=2,I5,J5)))+K5</code></div>
+      </div>
+      <div class="hints-box" id="hints-3"><strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase">Need Help?</strong><br><button class="hint-btn" onclick="showHint(3,1)">Hint 1</button><button class="hint-btn" onclick="showHint(3,2)" disabled id="hint-3-2-btn">Hint 2</button><button class="hint-btn" onclick="showHint(3,3)" disabled id="hint-3-3-btn">Hint 3</button>
+        <div class="hint-content" id="hint-3-1"><strong>Concept:</strong> The IF statement checks column L. If L5=1, it grabs the Average formula (H5). If L5=2, it grabs Seasonal (I5). Otherwise, Current Month (J5). Column K adds any manual adjustment.</div>
+        <div class="hint-content" id="hint-3-2"><strong>Detail:</strong> Column L pattern: 1,2,3,1,2,3... So row 5=1(Avg), row 6=2(Seasonal), row 7=3(Current), row 8=1(Avg), etc.</div>
+        <div class="hint-content" id="hint-3-3"><strong>Answers:</strong><br>Salaries EOY (formula 1): <code id="ans-eoy-sal">loading...</code><br>Total Exp EOY: <code id="ans-eoy-total">loading...</code></div>
+      </div>
+      <div class="verify-panel" id="verify-3"><div class="verify-header"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Check My Work &mdash; Task 3</div>
+        <div class="verify-tabs" role="tablist"><button class="verify-tab active" role="tab" aria-selected="true" id="tab-3-quick" onclick="switchTab(3,'quick')">Quick Check</button></div>
+        <div class="verify-body" id="verify-3-quick" role="tabpanel">
+          <div class="check-row"><label class="check-label" for="c3-eoy-sal">Salaries EOY Estimate:</label><input class="check-input" id="c3-eoy-sal" placeholder="e.g. ..."><span class="check-icon" id="icon-c3-eoy-sal"></span></div><div id="msg-c3-eoy-sal" role="status" aria-live="polite"></div>
+          <div class="check-row"><label class="check-label" for="c3-eoy-total">Total Exp EOY Estimate:</label><input class="check-input" id="c3-eoy-total" placeholder="e.g. ..."><span class="check-icon" id="icon-c3-eoy-total"></span></div><div id="msg-c3-eoy-total" role="status" aria-live="polite"></div>
+          <div class="btn-group"><button class="btn btn-primary" onclick="quickCheck(3)">Verify</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASK 4: Variance -->
+    <section id="task4" class="fade-in">
+      <div class="section-label"><span>Task 04</span> <span class="badge badge-pending" id="badge-4">Pending</span></div>
+      <h3>Variance &amp; Budget Comparison</h3>
+      <p>Compute the variance (Adopted Budget &minus; EOY Estimate) for each line item. Negative values mean the line item is projected to <em>exceed</em> the adopted budget. Then compare total revenues to total expenditures.</p>
+      <div class="formula-card"><div class="fc-label">Variance</div><div class="fc-formula">Variance = Adopted Budget &minus; End of Year Estimate</div><div class="fc-excel"><code>=G5-M5</code></div></div>
+
+      <div class="chart-container">
+        <h4 style="font-family:var(--mono);font-size:.7rem;text-transform:uppercase;color:var(--steel);margin-bottom:16px">Three Projection Methods Compared</h4>
+        <canvas id="projChart" role="img" aria-label="Bar chart comparing the three projection methods for total expenditures">Comparison of Average, Seasonal, and Current Month projections against the adopted budget.</canvas>
+      </div>
+
+      <div class="hints-box" id="hints-4"><strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase">Need Help?</strong><br><button class="hint-btn" onclick="showHint(4,1)">Hint 1</button><button class="hint-btn" onclick="showHint(4,2)" disabled id="hint-4-2-btn">Hint 2</button><button class="hint-btn" onclick="showHint(4,3)" disabled id="hint-4-3-btn">Hint 3</button>
+        <div class="hint-content" id="hint-4-1"><strong>Concept:</strong> A positive variance means spending is <em>under</em> budget. A negative variance (shown in brackets) means spending is <em>over</em> budget.</div>
+        <div class="hint-content" id="hint-4-2"><strong>Detail:</strong> Repeat all formulas for the Revenue tab. Then compare total EOY Revenue vs EOY Expenditure.</div>
+        <div class="hint-content" id="hint-4-3"><strong>Answers:</strong><br>Total Exp Variance: <code id="ans-var-total">loading...</code><br>Surplus/Deficit: <code id="ans-surplus">loading...</code></div>
+      </div>
+      <div class="verify-panel" id="verify-4"><div class="verify-header"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Check My Work &mdash; Task 4</div>
+        <div class="verify-tabs" role="tablist"><button class="verify-tab active" role="tab" aria-selected="true" id="tab-4-quick" onclick="switchTab(4,'quick')">Quick Check</button></div>
+        <div class="verify-body" id="verify-4-quick" role="tabpanel">
+          <div class="check-row"><label class="check-label" for="c4-var">Total Exp Variance (Adopted - EOY):</label><input class="check-input" id="c4-var" placeholder="e.g. ..."><span class="check-icon" id="icon-c4-var"></span></div><div id="msg-c4-var" role="status" aria-live="polite"></div>
+          <div class="btn-group"><button class="btn btn-primary" onclick="quickCheck(4)">Verify</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCUSSION -->
+    <section id="discussion" class="fade-in">
+      <div class="section-label"><span>Discussion</span></div><h3>Discussion Questions</h3>
+      <div class="discussion-card" onclick="toggleDisc(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDisc(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header"><span class="dc-num">1</span><span class="dc-q">Under what circumstances would the Average Spending Formula be the best predictor? When would it be inappropriate?</span><span class="dc-arrow">&#9660;</span></div>
+        <div class="dc-body"><div class="dc-inner"><h5>Key Points</h5><ul><li>Best for routine, predictable expenses (base salaries, rent, utilities)</li><li>Inappropriate for seasonal programs, one-time purchases, or new programs started mid-year</li></ul></div></div>
+      </div>
+      <div class="discussion-card" onclick="toggleDisc(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDisc(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header"><span class="dc-num">2</span><span class="dc-q">Why does the Seasonal Formula return 0 when last year's data is 0? What real-world situations cause this?</span><span class="dc-arrow">&#9660;</span></div>
+        <div class="dc-body"><div class="dc-inner"><h5>Key Points</h5><ul><li>Division by zero is undefined, so the IF statement returns 0 as a safety measure</li><li>This occurs for new line items, reorganized departments, or capital projects that don't recur annually</li><li>In these cases, the analyst must use judgment rather than a formula</li></ul></div></div>
+      </div>
+      <div class="discussion-card" onclick="toggleDisc(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDisc(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header"><span class="dc-num">3</span><span class="dc-q">Will the department end the year with a surplus or deficit? What management actions would you recommend?</span><span class="dc-arrow">&#9660;</span></div>
+        <div class="dc-body"><div class="dc-inner"><h5>Key Points</h5><ul><li>Compare your projected total revenue with projected total expenditures</li><li>If a deficit is projected, consider: hiring freezes, deferring purchases, reallocating funds, or requesting a supplemental appropriation</li><li>If a surplus is projected, consider: accelerating maintenance, addressing deferred needs, or returning funds to the general fund</li></ul></div></div>
+      </div>
+    </section>
+
+    <!-- ANSWER KEY -->
+    <section id="answer-key" class="fade-in">
+      <div class="section-label"><span>Reference</span></div><h3>Answer Key</h3>
+      <div id="answer-key-lock"><p>Complete all tasks to reveal, or:</p><button class="btn btn-secondary" onclick="revealAnswers()"><span class="reveal-toggle">&#128274; Reveal Answer Key</span></button></div>
+      <div id="ak-content" style="display:none"><div class="ref-table-wrap" id="ak-table"></div><div class="btn-group"><button class="btn btn-secondary" onclick="copyAK()">&#128203; Copy to Clipboard</button></div></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+/* ═══ DATA: [acct, desc, MTD, YTD, LastYTD, LastTotal, AdoptedBudget] ═══ */
+var EXP=[
+["1-11-1110","SALARIES OF REGULAR EMPLOYEES",360000,2519700,2125300,4268300,4319500],
+["1-11-1130","OVERTIME",10000,63000,85700,172200,174300],
+["1-11-1120","SCHEDULED TEMPORARIES",8500,56000,57200,114800,116200],
+["1-11-1140","LONGEVITY PAY",3100,21700,18300,36700,37200],
+["1-11-1150","BILINGUAL PAY",400,3000,2600,5200,5200],
+["1-12-1230","GROUP HEALTH INSURANCE",38000,266000,224400,450600,456000],
+["1-12-1240","CONTRIB TO EMPLOYEE RETIREMENT",43600,305000,257200,516600,522800],
+["2-22-2110","OFFICE SUPPLIES",2500,17300,14600,29400,29700],
+["2-22-2220","OPERATING SUPPLIES",2600,18300,15400,31000,31400],
+["2-22-2240","MOTOR VEHICLE FUEL",1700,11800,10000,20100,20300],
+["2-23-2310","MOTOR VEHICLE REPAIR",17800,124700,105200,211200,213800],
+["2-23-2340","MINOR EQUIPMENT",5400,37600,31700,63700,64500],
+["3-31-3110","TRAINING",1800,12500,10600,21200,21500],
+["3-31-3120","TUITION REIMBURSEMENT",200,1700,1400,2900,2900],
+["3-31-3150","ENGINEERING SERVICES",1800,14700,14300,28700,29000],
+["3-31-3160","LEASE OF EQUIPMENT",2400,16900,14300,28700,29000],
+["3-32-3210","TRAVEL EXPENSES",5800,18700,11500,23000,23200],
+["3-32-3220","ADVERTISING AND LEGAL NOTICES",1200,8100,6900,13800,13900],
+["3-33-3310","TELEPHONE BASIC CHARGES",7700,54200,45700,91800,92900],
+["3-33-3320","TELEPHONE-LONG DISTANCE",1000,7100,6000,12100,12200],
+["3-33-3330","CELLULAR/MOBILE PHONES",300,2400,2000,4000,4100],
+["3-34-3410","BUILDING REPAIR AND MAINTENANCE",2100,14900,12600,25300,25600],
+["3-34-3420","MACHINERY AND EQUIPMENT MAINTENANCE",7400,51500,43500,87300,88300],
+["3-35-3510","IT CHARGES",3600,25100,21200,42500,43000],
+["3-35-3520","COURT FILING FEES",600,4400,3700,7500,7600],
+["3-35-3560","PROFESSIONAL LICENSES",1600,10900,9200,18400,18600],
+["3-35-3570","DUES AND MEMBERSHIPS",0,1200,500,1100,1200],
+["3-35-3580","MESSENGER AND MAIL",500,3700,3100,6300,6400],
+["3-35-3590","OTHER CONTRACTUAL",100,1000,800,1700,1700],
+["3-37-3710","BUILDING CONSTRUCTION",0,0,0,401800,406700],
+["3-37-3720","MOTOR VEHICLE PURCHASES",0,0,0,229600,232400],
+["3-37-3730","OFFICE EQUIPMENT PURCHASES",0,50000,42900,86100,87100]
+];
+
+var REV=[
+["2-40-4120","TEMP ENCROACHMENTS",9800,68800,79000,163800,165000],
+["2-40-4121","WRECKING/MOVING PMTS",1700,11900,13400,27800,28000],
+["2-40-4122","HOUSE MOVERS PERMITS",100,1000,1200,2500,2500],
+["2-40-4123","CERTIFICATE OF OCCUPANCY",200,1300,1400,3000,3000],
+["2-40-4124","GAS WELL DRILLING PERMITS",1800,12500,14400,29800,30000],
+["2-40-4125","PLUMBING BUS REGISTR",3700,25800,29700,61600,62000],
+["2-40-4126","MECH LIC & REG",5100,35400,40700,84400,85000],
+["2-40-4127","SIGN LIC & REG",700,4600,5300,10900,11000],
+["2-40-4128","TEMP POWER PERMITS",600,4200,4800,9900,10000],
+["2-41-4210","BOARD OF ADJUSTMENT",6000,42000,48300,100200,100900],
+["2-41-4220","ZONING COMMISSION FEE",11700,81600,93300,193600,195000],
+["2-41-4221","BED & BREAKFAST FEES",100,400,500,1000,1000],
+["2-41-4222","DEV PROC MANUAL",900,6300,7200,14900,15000],
+["2-41-4223","PLANNING COMMISSION",24400,170800,196300,407100,410000],
+["2-41-4224","BUILDING PERMITS",289300,2025300,2010600,4170000,4200000],
+["2-41-4225","ORDINANCE INSPECTION",14300,100000,114900,238300,240000],
+["2-40-4129","ELECTRICAL PERMITS",18500,129200,148400,307800,310000],
+["2-41-4226","ANNEXATION FEES",200,1500,1700,3500,3500],
+["2-40-4130","BILLBOARD REGISTRATION",400,3100,3600,7400,7500],
+["2-42-4310","ENCROACHMENT LETTERS",100,600,700,1500,1500],
+["2-40-4131","MECHANICAL PERMITS",6500,45800,52700,109200,110000],
+["2-40-4132","PLUMBING PERMITS",21900,153600,153200,317700,320000],
+["2-40-4133","THIRD PARTY-PLUMBING",300,1900,2200,4500,4500],
+["2-40-4134","THIRD PARTY-BUILDING",41300,288900,325500,675100,680000],
+["2-41-4227","EXAMINATION FEES",500,3300,3800,7900,8000],
+["2-40-4135","SIGN PERMITS",3600,25000,28700,59600,60000],
+["2-40-4136","RESID REMODEL PERMIT",1100,7500,8600,17900,18000],
+["2-41-4228","BOARD APPEALS FEE",300,2100,2400,5000,5000],
+["2-42-4311","CONST CODE BOOK SALE",1600,11000,12000,24800,25000],
+["2-41-4229","MOBILE HOME INSPECTION FEE",200,1300,1400,3000,3000],
+["2-41-4230","REINSPECTION FEES",400,2500,2900,6000,6000],
+["2-41-4231","AFTER HOURS FEE",300,1900,2200,4500,4500],
+["2-42-4312","MISCELLANEOUS REVENUE",700,5000,5700,11900,12000],
+["2-42-4313","MAP SALE REVENUE",100,600,700,1500,1500]
+];
+
+/* ═══ COMPUTE FORMULAS ═══ */
+function calcFormulas(data) {
+  return data.map(function(r,i) {
+    var mtd=r[2], ytd=r[3], lastYTD=r[4], lastTotal=r[5], adopted=r[6];
+    var avg = (ytd/7*5)+ytd;
+    var sea = (lastTotal===0||lastYTD===0) ? 0 : ytd/(lastYTD/lastTotal);
+    var cur = (mtd*5)+ytd;
+    var pattern = (i % 3) + 1; // 1,2,3,1,2,3...
+    var eoy = pattern===1 ? avg : pattern===2 ? sea : cur;
+    var variance = adopted - eoy;
+    return {desc:r[1], mtd:mtd, ytd:ytd, adopted:adopted, avg:avg, sea:sea, cur:cur, pattern:pattern, eoy:eoy, variance:variance};
+  });
+}
+
+var expCalc = calcFormulas(EXP);
+var revCalc = calcFormulas(REV);
+
+function sumField(arr, field) { var s=0; arr.forEach(function(r){s+=r[field];}); return s; }
+var totalExpAvg = sumField(expCalc,'avg');
+var totalExpSea = sumField(expCalc,'sea');
+var totalExpCur = sumField(expCalc,'cur');
+var totalExpEOY = sumField(expCalc,'eoy');
+var totalExpAdopted = sumField(expCalc,'adopted');
+var totalExpVariance = totalExpAdopted - totalExpEOY;
+var totalRevEOY = sumField(revCalc,'eoy');
+var surplus = totalRevEOY - totalExpEOY;
+
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+
+function initAnswers(){
+  setText('ex-avg-sal','$'+fmt(expCalc[0].avg));
+  setText('ans-avg-sal','$'+fmt(expCalc[0].avg));
+  setText('ex-sea-sal','$'+fmt(expCalc[0].sea));
+  setText('ex-cur-sal','$'+fmt(expCalc[0].cur));
+  setText('ans-sea-sal','$'+fmt(expCalc[0].sea));
+  setText('ans-cur-sal','$'+fmt(expCalc[0].cur));
+  setText('ans-eoy-sal','$'+fmt(expCalc[0].eoy));
+  setText('ans-eoy-total','$'+fmt(totalExpEOY));
+  setText('ans-var-total','$'+fmt(totalExpVariance));
+  setText('ans-surplus', surplus>=0?'Surplus of $'+fmt(surplus):'Deficit of $'+fmt(Math.abs(surplus)));
+}
+
+/* ═══ STATE ═══ */
+var TOTAL_TASKS=4, verified={};
+function markV(t){if(verified[t])return;verified[t]=true;var b=document.getElementById('badge-'+t);if(b){b.textContent='Verified';b.className='badge badge-done';}var nc=document.getElementById('nav-check-'+t);if(nc)nc.classList.add('done');updateProg();}
+function updateProg(){var d=Object.keys(verified).length;document.getElementById('progress-fill').style.width=(d/TOTAL_TASKS*100)+'%';document.getElementById('progress-text').textContent=d+' / '+TOTAL_TASKS+' tasks verified';document.getElementById('progress-bar').setAttribute('aria-valuenow',d);if(d===TOTAL_TASKS)revealAnswers();}
+
+function parseNum(s){return parseFloat(String(s).replace(/[$,%\s\(\)]/g,''));}
+
+function quickCheck(t){
+  if(t===1){var ok=true;
+    ok=chk('c1-sal',expCalc[0].avg,10)&&ok;
+    ok=chk('c1-total',totalExpAvg,50)&&ok;
+    if(ok)markV(1);
+  }else if(t===2){var ok=true;
+    ok=chk('c2-sea',expCalc[0].sea,10)&&ok;
+    ok=chk('c2-cur',expCalc[0].cur,10)&&ok;
+    if(ok)markV(2);
+  }else if(t===3){var ok=true;
+    ok=chk('c3-eoy-sal',expCalc[0].eoy,10)&&ok;
+    ok=chk('c3-eoy-total',totalExpEOY,100)&&ok;
+    if(ok)markV(3);
+  }else if(t===4){
+    if(chk('c4-var',totalExpVariance,100))markV(4);
+  }
+}
+
+function chk(id,exp,tol){
+  var v=parseNum(document.getElementById(id).value);
+  var iid='icon-'+id,mid='msg-'+id;
+  if(isNaN(v)){setR(id,iid,mid,false,'Enter a number');return false;}
+  if(Math.abs(v-exp)<=tol){setR(id,iid,mid,true,'');return true;}
+  setR(id,iid,mid,false,'Expected ~$'+fmt(exp));return false;
+}
+function setR(id,iid,mid,ok,msg){
+  document.getElementById(id).className='check-input '+(ok?'correct':'incorrect');
+  document.getElementById(iid).textContent=ok?'\u2705':'\u274C';
+  var m=document.getElementById(mid);if(m)m.innerHTML=msg?'<div class="check-msg '+(ok?'ok':'err')+'">'+msg+'</div>':'';
+}
+
+function showHint(t,l){var el=document.getElementById('hint-'+t+'-'+l);el.style.display='block';el.classList.add('visible');if(l<3){var n=document.getElementById('hint-'+t+'-'+(l+1)+'-btn');if(n)n.disabled=false;}}
+function switchTab(t,m){var p=document.getElementById('verify-'+t);p.querySelectorAll('.verify-tab').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-selected','false');});p.querySelectorAll('.verify-body').forEach(function(b){b.classList.add('hidden');});var btn=document.getElementById('tab-'+t+'-'+m),body=document.getElementById('verify-'+t+'-'+m);if(btn){btn.classList.add('active');btn.setAttribute('aria-selected','true');}if(body)body.classList.remove('hidden');}
+function toggleDisc(c){var o=c.classList.contains('open');c.classList.toggle('open');c.setAttribute('aria-expanded',!o);}
+
+function revealAnswers(){document.getElementById('answer-key-lock').style.display='none';document.getElementById('ak-content').style.display='block';buildAK();}
+function buildAK(){
+  var t=document.getElementById('ak-table');if(t.children.length>0)return;
+  var h='<table><thead><tr><th style="text-align:left">Line Item</th><th>Average</th><th>Seasonal</th><th>Current Mo</th><th>Selection</th><th>EOY Est</th><th>Adopted</th><th>Variance</th></tr></thead><tbody>';
+  expCalc.forEach(function(r){h+='<tr><td style="text-align:left">'+r.desc+'</td><td>$'+fmt(r.avg)+'</td><td>$'+fmt(r.sea)+'</td><td>$'+fmt(r.cur)+'</td><td>'+r.pattern+'</td><td>$'+fmt(r.eoy)+'</td><td>$'+fmt(r.adopted)+'</td><td>'+(r.variance<0?'('+fmt(Math.abs(r.variance))+')':'$'+fmt(r.variance))+'</td></tr>';});
+  h+='<tr style="font-weight:bold"><td style="text-align:left">TOTAL</td><td>$'+fmt(totalExpAvg)+'</td><td>$'+fmt(totalExpSea)+'</td><td>$'+fmt(totalExpCur)+'</td><td></td><td>$'+fmt(totalExpEOY)+'</td><td>$'+fmt(totalExpAdopted)+'</td><td>'+(totalExpVariance<0?'('+fmt(Math.abs(totalExpVariance))+')':'$'+fmt(totalExpVariance))+'</td></tr>';
+  h+='</tbody></table>';t.innerHTML=h;
+}
+function copyAK(){var t='Line Item\tAvg\tSeasonal\tCurrent\tEOY\tVariance\n';expCalc.forEach(function(r){t+=r.desc+'\t'+Math.round(r.avg)+'\t'+Math.round(r.sea)+'\t'+Math.round(r.cur)+'\t'+Math.round(r.eoy)+'\t'+Math.round(r.variance)+'\n';});navigator.clipboard.writeText(t).then(function(){showToast('Copied!');});}
+
+/* ═══ CHART ═══ */
+function initChart(){
+  var ctx=document.getElementById('projChart').getContext('2d');
+  new Chart(ctx,{type:'bar',data:{labels:['Average Formula','Seasonal Formula','Current Month','Best Estimate (1-2-3)','Adopted Budget'],datasets:[{label:'Total Expenditures',data:[totalExpAvg,totalExpSea,totalExpCur,totalExpEOY,totalExpAdopted],backgroundColor:['#1d3557','#3a6d8c','#5a708f','#2d6a4f','#c08620'],borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,title:{display:true,text:'Dollars ($)',font:{family:'IBM Plex Mono',size:11}}}}}});
+}
+
+/* ═══ DOWNLOAD ═══ */
+function downloadStarter(){
+  var wb=XLSX.utils.book_new();
+  var expRows=[['','','FY2','FY2','FY1','FY1','FY2 ADOPTED'],['ACCOUNT','FUND: GENERL'],['NUMBER','','MTD','YTD','YTD','TOTAL','BUDGET']];
+  EXP.forEach(function(r){expRows.push(r);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(expRows),'Exp');
+  var revRows=[['','','FY2','FY2','FY1','FY1','FY2 ADOPTED'],['ACCOUNT','FUND: GENERL'],['NUMBER','','MTD','YTD','YTD','TOTAL','BUDGET']];
+  REV.forEach(function(r){revRows.push(r);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(revRows),'Rev');
+  XLSX.writeFile(wb,'Excel_Exercise_4_Starter.xlsx');
+  showToast('Starter spreadsheet downloaded');
+}
+
+function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+
+/* ═══ NAV ═══ */
+var navObs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){document.querySelectorAll('.sidebar-nav a').forEach(function(a){a.classList.remove('active');a.removeAttribute('aria-current');});var l=document.querySelector('.sidebar-nav a[href="#'+e.target.id+'"]');if(l){l.classList.add('active');l.setAttribute('aria-current','true');}}});},{threshold:0.25});
+document.querySelectorAll('section[id]').forEach(function(s){navObs.observe(s);});
+var fadeObs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(function(el){fadeObs.observe(el);});
+
+initAnswers();
+initChart();
+</script>
+</body>
+</html>
